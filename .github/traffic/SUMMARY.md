@@ -1,7 +1,7 @@
 # Repository Traffic Dashboard
 
-**Last updated:** 2026-12-01T18:41:39Z
-**Days tracked:** 178 | **Download snapshots:** 655 (hourly)
+**Last updated:** 2026-12-04T18:44:59Z
+**Days tracked:** 179 | **Download snapshots:** 657 (hourly)
 
 ---
 
@@ -11,10 +11,10 @@
 
 | Metric | 14-Day Total | Unique |
 |--------|-------------|--------|
-| Page Views | 86 | 51 |
-| Git Clones | 218 | 106 |
+| Page Views | 79 | 44 |
+| Git Clones | 169 | 82 |
 
-> **Engagement:** 1.6 pages per visitor (14-day avg)
+> **Engagement:** 1.7 pages per visitor (14-day avg)
 
 ---
 
@@ -30,9 +30,9 @@
 
 ![Conversion](charts/conversion.png)
 
-> **14-day conversion:** 754 of 51 visitors cloned or downloaded (**1478.4%**)
+> **14-day conversion:** 733 of 44 visitors cloned or downloaded (**1665.9%**)
 >
-> Unique cloners: 106 | Release downloads: 648
+> Unique cloners: 82 | Release downloads: 651
 
 ---
 
@@ -42,9 +42,9 @@
 
 | Channel | Count |
 |---------|-------|
-| Zip Downloads | 648 |
-| Git Clones (14-day) | 218 |
-| **Total Acquisitions** | **866** |
+| Zip Downloads | 651 |
+| Git Clones (14-day) | 169 |
+| **Total Acquisitions** | **820** |
 
 ---
 
@@ -54,10 +54,9 @@
 
 | Source | Views | Unique |
 |--------|-------|--------|
-| github.com | 49 | 29 |
+| github.com | 44 | 22 |
 | Google | 10 | 10 |
 | alice.yandex.ru | 1 | 1 |
-| yandex.ru | 1 | 1 |
 
 ---
 
@@ -77,8 +76,8 @@
 
 | Page | Views | Unique |
 |------|-------|--------|
-| `/Realistic-Farming/FS25_RandomWorldEvents` | 67 | 46 |
-| `/Realistic-Farming/FS25_RandomWorldEvents/releases/tag/v2.3.0.0` | 11 | 10 |
+| `/Realistic-Farming/FS25_RandomWorldEvents` | 60 | 39 |
+| `/Realistic-Farming/FS25_RandomWorldEvents/releases/tag/v2.3.0.0` | 11 | 8 |
 | `/Realistic-Farming/FS25_RandomWorldEvents/releases` | 2 | 2 |
 | `/Realistic-Farming/FS25_RandomWorldEvents/blob/master/events/RWEEventStateEvent.lua` | 1 | 1 |
 | `/Realistic-Farming/FS25_RandomWorldEvents/blob/master/utils/VehiclePhysics.lua` | 1 | 1 |
