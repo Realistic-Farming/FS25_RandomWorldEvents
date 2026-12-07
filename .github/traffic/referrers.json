@@ -4448,5 +4448,22 @@
       "count": 1,
       "uniques": 1
     }
+  ],
+  "2026-12-07": [
+    {
+      "referrer": "github.com",
+      "count": 51,
+      "uniques": 22
+    },
+    {
+      "referrer": "Google",
+      "count": 11,
+      "uniques": 11
+    },
+    {
+      "referrer": "alice.yandex.ru",
+      "count": 1,
+      "uniques": 1
+    }
   ]
 }
