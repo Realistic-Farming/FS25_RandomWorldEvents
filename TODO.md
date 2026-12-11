@@ -51,3 +51,9 @@
 
 - [x] `modDesc.xml`: RWE_TOGGLE_SETTINGS on Right Shift + equals; `gui/RWESettingsPanel.lua` reads the live key through `utils/RweLiveKeyLabel.lua` (new, loaded first in modDesc's extraSourceFiles); bar `RSF-F201-rwe_input_context_test.lua` updated.
 - [~] In game (owed): TESTING row 537.
+
+## 2026-12-11: event cooldown kept across a reload (persistence audit D12)
+
+- [x] `RandomWorldEvents:restoreFromSave` applies the saved cooldown whether or not an event resumes (it was applied only inside the resume branch, so a save with no active event reloaded with no cooldown). Bar `RWE-cooldown_restore_spec_test.lua` (development fails 5); battery `tools/test/mutate_rwe_cooldown_restore.py`, 13 of 13.
+- [ ] `nextAmbientTime` is not saved or restored; it is reset when an event starts. Not changed here.
+- [~] In game (not run).
