@@ -701,10 +701,10 @@ function RWEEventHUD:drawPanel()
         end
 
         -- Time remaining row
-        local elapsed   = g_currentMission.time - (state.eventStartTime or 0)
+        local elapsed   = RWEClock.now() - (state.eventStartTime or 0)
         local duration  = state.eventDuration or 1
         local remaining = math.max(0, duration - elapsed)
-        local remMin    = math.ceil(remaining / 60000)
+        local remMin    = math.ceil(RWEClock.toGameMs(remaining) / 3600000)  -- game hours
         local progress  = duration > 0 and math.max(0, math.min(1, elapsed / duration)) or 0
 
         setTextAlignment(RenderText.ALIGN_LEFT)
@@ -712,7 +712,7 @@ function RWEEventHUD:drawPanel()
         renderText(x, cy - tsSmall, tsSmall, g_i18n:getText("rwe_hud_ends_in"))
         setTextAlignment(RenderText.ALIGN_RIGHT)
         setTextColor(self.COLORS.COOLDOWN[1], self.COLORS.COOLDOWN[2], self.COLORS.COOLDOWN[3], 1)
-        renderText(x + w, cy - tsSmall, tsSmall, remMin .. "m")
+        renderText(x + w, cy - tsSmall, tsSmall, remMin .. "h")
         cy = cy - lh
 
         -- Progress bar
@@ -734,7 +734,7 @@ function RWEEventHUD:drawPanel()
 
     else
         -- No active event — show cooldown or ready status
-        local now         = g_currentMission and g_currentMission.time or 0
+        local now         = RWEClock.now()
         local coolUntil   = state.cooldownUntil or 0
         local isReady     = now >= coolUntil or coolUntil == 0
 
@@ -749,7 +749,7 @@ function RWEEventHUD:drawPanel()
             renderText(x, cy - tsSmall, tsSmall, g_i18n:getText("rwe_hud_ready_to_trigger"))
         else
             local waitMs  = math.max(0, coolUntil - now)
-            local waitMin = math.ceil(waitMs / 60000)
+            local waitMin = math.ceil(RWEClock.toGameMs(waitMs) / 3600000)  -- game hours
             setTextAlignment(RenderText.ALIGN_LEFT)
             setTextColor(self.COLORS.COOLDOWN[1], self.COLORS.COOLDOWN[2], self.COLORS.COOLDOWN[3], 1)
             renderText(x, cy - tsSmall, tsSmall, string.format(g_i18n:getText("rwe_hud_next_in"), waitMin))

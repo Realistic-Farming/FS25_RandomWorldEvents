@@ -314,7 +314,7 @@ function RWESettingsPanel:drawEventsTab(x, y, w)
     cy = self:drawHeader(x, cy, w, "TIMING & CHANCE")
     cy = self:drawSlider(x, cy, w, "Frequency (1-10)", ev.frequency, 1, 10, 1, function(v) ev.frequency = v end)
     cy = self:drawSlider(x, cy, w, "Intensity (1-5)", ev.intensity, 1, 5, 1, function(v) ev.intensity = v end)
-    cy = self:drawSlider(x, cy, w, "Cooldown (min)", ev.cooldown, 5, 240, 5, function(v) ev.cooldown = v end)
+    cy = self:drawSlider(x, cy, w, "Cooldown (game h at 15 d/month)", ev.cooldown, 5, 240, 5, function(v) ev.cooldown = v end)
     cy = cy - 0.01
 
     cy = self:drawHeader(x, cy, w, "NOTIFICATIONS")
