@@ -529,7 +529,7 @@ end
 function RandomWorldEvents:getActiveEvent()
     local es = self.EVENT_STATE
     if es == nil or es.activeEvent == nil then return nil end
-    local now = g_currentMission and g_currentMission.time or 0
+    local now = RWEClock.now()
     return {
         name        = es.activeEvent,
         intensity   = es.activeIntensity or self.events.intensity or 1,
@@ -560,17 +560,19 @@ function RandomWorldEvents:getProgress()
     if not self:isEventActive() then return 0 end
     local s = self.EVENT_STATE
     if s.eventDuration == nil or s.eventDuration <= 0 then return 1 end
-    local elapsed = (g_currentMission and g_currentMission.time or 0) - (s.eventStartTime or 0)
+    local elapsed = RWEClock.now() - (s.eventStartTime or 0)
     return math.max(0, math.min(1, elapsed / s.eventDuration))
 end
 
---- Seconds remaining in the active event, or 0 when none is active.
+--- Seconds remaining in the active event, or 0 when none is active. Unit: EVENT-CLOCK seconds
+--- (authored time, see utils/RWEClock.lua), not real seconds; one authored minute is one game hour
+--- at a 15 day month. `getActiveEvent().remainingMs` and the synced `remainingMs` use the same unit.
 ---@return number
 function RandomWorldEvents:getRemainingTime()
     if not self:isEventActive() then return 0 end
     local s = self.EVENT_STATE
     if s.eventDuration == nil then return 0 end
-    local now = g_currentMission and g_currentMission.time or 0
+    local now = RWEClock.now()
     local remainingMs = math.max(0, (s.eventStartTime or 0) + s.eventDuration - now)
     return math.floor(remainingMs / 1000)
 end
@@ -797,7 +799,7 @@ function RandomWorldEvents:sharedState()
     }
     local event = es.activeEvent ~= nil and self.EVENTS[es.activeEvent] or nil
     if es.activeEvent ~= nil and not self:isArcadeEvent(event) then
-        local now = g_currentMission ~= nil and g_currentMission.time or 0
+        local now = RWEClock.now()
         local d = type(es.eventData) == "table" and es.eventData or {}
         p.activeEvent = es.activeEvent
         p.activeIntensity = es.activeIntensity or 0
@@ -848,7 +850,7 @@ function RandomWorldEvents:applySyncedState(p)
         es.activeEvent     = p.activeEvent
         es.activeIntensity = (tonumber(p.activeIntensity) or 0) > 0 and p.activeIntensity or nil
         es.activeCategory  = (p.activeCategory ~= nil and p.activeCategory ~= "") and p.activeCategory or nil
-        es.eventStartTime  = g_currentMission ~= nil and g_currentMission.time or 0
+        es.eventStartTime  = RWEClock.now()
         es.eventDuration   = tonumber(p.remainingMs) or 0
         es.midpointFired   = p.midpointFired == true
         es.eventData = {
@@ -939,7 +941,7 @@ end
 --- The savegame-coupled state as it stands now (written only by a real save).
 function RandomWorldEvents:currentStateSnapshot()
     local es = self.EVENT_STATE
-    local now = g_currentMission ~= nil and g_currentMission.time or 0
+    local now = RWEClock.now()
     local snap = {
         cooldownRemainingMs = math.max(0, (es.cooldownUntil or 0) - now),
         settlement = RWESettlement ~= nil and RWESettlement.serialize() or {},
@@ -1064,7 +1066,7 @@ function RandomWorldEvents:_activateEvent(event, intensity)
     self.EVENT_STATE.activeEvent     = event.name
     self.EVENT_STATE.activeIntensity = intensity
     self.EVENT_STATE.activeCategory  = event.category
-    self.EVENT_STATE.eventStartTime  = g_currentMission.time
+    self.EVENT_STATE.eventStartTime  = RWEClock.now()
     self.EVENT_STATE.eventDuration   = duration
 
     -- Reset per-event immersion state
@@ -1072,10 +1074,10 @@ function RandomWorldEvents:_activateEvent(event, intensity)
     self.EVENT_STATE.ambientMsgIndex = 1
     -- First ambient message fires after 10% of the event duration (min 60 s)
     local firstAmbientDelay = math.max(60000, duration * 0.10)
-    self.EVENT_STATE.nextAmbientTime = g_currentMission.time + firstAmbientDelay
+    self.EVENT_STATE.nextAmbientTime = RWEClock.now() + firstAmbientDelay
 
-    Logging.info(string.format("[RWE] Event activated: %s (intensity=%d, duration=%.1f min)",
-        event.name, intensity, duration / 60000))
+    Logging.info(string.format("[RWE] Event activated: %s (intensity=%d, duration=%.1f game hours)",
+        event.name, intensity, RWEClock.toGameMs(duration) / 3600000))
 
     local notice = event.onStart(intensity)
     self:chooseSummary(event)
@@ -1181,9 +1183,9 @@ function RandomWorldEvents:update(dt)
         self._dbgNextHeartbeat = self._dbgNextHeartbeat or 0
         if g_currentMission.time > self._dbgNextHeartbeat then
             self._dbgNextHeartbeat = g_currentMission.time + 30000
-            local cooldownLeft = math.max(0, math.floor(((self.EVENT_STATE.cooldownUntil or 0) - g_currentMission.time) / 1000))
+            local cooldownLeft = math.max(0, math.floor(((self.EVENT_STATE.cooldownUntil or 0) - RWEClock.now()) / 1000))
             self:dbg(string.format(
-                "heartbeat | active=%s cooldown=%ds enabled=%s freq=%d intensity=%d",
+                "heartbeat | active=%s cooldown=%d game s enabled=%s freq=%d intensity=%d",
                 tostring(self.EVENT_STATE.activeEvent or "none"),
                 cooldownLeft,
                 tostring(self.events.enabled),
@@ -1214,7 +1216,7 @@ function RandomWorldEvents:update(dt)
 
     -- Event system update
     if self.events.enabled then
-        if g_currentMission.time > (self.EVENT_STATE.cooldownUntil or 0) then
+        if RWEClock.now() > (self.EVENT_STATE.cooldownUntil or 0) then
             local chance = self:getEffectiveFrequency() * 0.001
             local roll = math.random()
             if roll <= chance then
@@ -1223,17 +1225,17 @@ function RandomWorldEvents:update(dt)
                 local cooldownMs = self.events.cooldown * 60000
                 local frequencyFactor = (11 - self.events.frequency) / 10
                 if triggered then
-                    self.EVENT_STATE.cooldownUntil = g_currentMission.time + (cooldownMs * frequencyFactor)
-                    self:dbg(string.format("cooldown set: %.1f min", (cooldownMs * frequencyFactor) / 60000), 2)
+                    self.EVENT_STATE.cooldownUntil = RWEClock.now() + (cooldownMs * frequencyFactor)
+                    self:dbg(string.format("cooldown set: %.1f game hours", RWEClock.toGameMs(cooldownMs * frequencyFactor) / 3600000), 2)
                 end
             end
         else
             -- Only log cooldown at level 3 (very verbose)
             if self.debug and self.debug.enabled and (self.debug.debugLevel or 1) >= 3 then
-                local remaining = math.floor(((self.EVENT_STATE.cooldownUntil or 0) - g_currentMission.time) / 1000)
+                local remaining = math.floor(((self.EVENT_STATE.cooldownUntil or 0) - RWEClock.now()) / 1000)
                 if remaining > 0 and not self._dbgLastCooldownLog or
                    (self._dbgLastCooldownLog and g_currentMission.time > self._dbgLastCooldownLog + 5000) then
-                    self:dbg("in cooldown: " .. remaining .. "s remaining", 3)
+                    self:dbg("in cooldown: " .. remaining .. " event-clock s remaining", 3)
                     self._dbgLastCooldownLog = g_currentMission.time
                 end
             end
@@ -1245,7 +1247,7 @@ function RandomWorldEvents:update(dt)
         self:_tickImmersion()
 
         if self.EVENT_STATE.activeEvent ~= nil
-           and g_currentMission.time > (self.EVENT_STATE.eventStartTime + (self.EVENT_STATE.eventDuration or 0)) then
+           and RWEClock.now() > (self.EVENT_STATE.eventStartTime + (self.EVENT_STATE.eventDuration or 0)) then
             self:_endActiveEvent("timer")
         end
     end
@@ -1279,7 +1281,7 @@ function RandomWorldEvents:_tickImmersion()
     local event    = self.EVENTS[s.activeEvent]
     if not event then return end
 
-    local now      = g_currentMission.time
+    local now      = RWEClock.now()
     local elapsed  = now - s.eventStartTime
     local duration = s.eventDuration or 0
 
@@ -1373,7 +1375,7 @@ function RandomWorldEvents:consoleCommandStatus()
         self.events.intensity or 2,
         self:getBaseIntensity(),
         self.EVENT_STATE.activeEvent or "None",
-        tostring(g_currentMission.time < self.EVENT_STATE.cooldownUntil),
+        tostring(RWEClock.now() < self.EVENT_STATE.cooldownUntil),
         tostring(self:allowsArcadePhysics()),
         tostring(self.physics.enabled),
         tostring(RWEMarketBridge ~= nil and RWEMarketBridge.displayStatus() or "unknown"),
@@ -1497,6 +1499,7 @@ local rweManager
 local installInputHooks  -- forward declaration: defined below load/update, called from load
 
 local function load(mission)
+    RWEClock.reset()
     if rweManager == nil then
         Logging.info("[RandomWorldEvents] Initializing...")
         
@@ -1635,6 +1638,7 @@ local function update(mission, dt)
 end
 
 local function delete(mission)
+    RWEClock.reset()
     rweReleaseSettingsHint()
     if rweManager then
         -- RSF-F201: retire the input owner before teardown. Old forwarding targets
@@ -1868,10 +1872,10 @@ function RandomWorldEvents:restoreFromSave()
             es.activeEvent          = savedName
             es.activeIntensity      = (self._savedActiveIntensity and self._savedActiveIntensity > 0) and self._savedActiveIntensity or nil
             es.activeCategory       = savedEvent.category
-            es.eventStartTime       = g_currentMission.time
+            es.eventStartTime       = RWEClock.now()
             es.eventDuration        = self._savedRemainingMs or 0
             es.midpointFired        = self._savedMidpointFired or false
-            es.cooldownUntil        = g_currentMission.time + (self._savedCooldownRemainingMs or 0)
+            es.cooldownUntil        = RWEClock.now() + (self._savedCooldownRemainingMs or 0)
             es.customPriceModifiers = nil
             es.eventData            = {}
             if savedName == "economic_crisis" then

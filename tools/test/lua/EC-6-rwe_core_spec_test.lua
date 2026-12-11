@@ -1,4 +1,4 @@
---!load: tools/test/lua/f201_model_binding.lua, tools/test/lua/ec6_harness.lua, utils/RWEContextInput.lua, RandomWorldEvents.lua, integrations/RWEStateLedgerBridge.lua, integrations/RWEMarketBridge.lua, utils/RWESettlement.lua, events/RWEEventStateEvent.lua, events/RWESettlementNoticeEvent.lua, utils/economicEvents.lua, utils/vehicleEvents.lua, utils/fieldEvents.lua, utils/animalEvents.lua, utils/specialEvents.lua, api/RWEBaseAPI.lua, api/EconomicAPI.lua
+--!load: tools/test/lua/f201_model_binding.lua, tools/test/lua/ec6_harness.lua, utils/RWEClock.lua, utils/RWEContextInput.lua, RandomWorldEvents.lua, integrations/RWEStateLedgerBridge.lua, integrations/RWEMarketBridge.lua, utils/RWESettlement.lua, events/RWEEventStateEvent.lua, events/RWESettlementNoticeEvent.lua, utils/economicEvents.lua, utils/vehicleEvents.lua, utils/fieldEvents.lua, utils/animalEvents.lua, utils/specialEvents.lua, api/RWEBaseAPI.lua, api/EconomicAPI.lua
 -- EC-6 RandomWorldEvents core, through the REAL RandomWorldEvents.lua and all five
 -- event modules, booted by its own Mission00 hooks (brief v1.7 sections 3.3.3,
 -- 3.4.3, 3.5, 3.7, 3.8, 3.9.7, 3.10).
@@ -284,7 +284,11 @@ do
 
     reset()
     mgr:triggerNamedEvent("loan_interest", 3)
-    T.eq("M2a loan interest: floor(loan x 0.02 x i)", line(1) and line(1).amount, -3000)
+    -- The surcharge is 2% a YEAR x intensity, for the event's share of the game year
+    -- (it was one hit of 2% x intensity of the whole loan: -3000 here).
+    T.eq("M2a loan interest: floor(loan x 0.02 x i x share of a year)", line(1) and line(1).amount,
+        -math.floor(50000 * 0.02 * 3 * RWEClock.yearShare(ES.eventDuration)))
+    T.ok("M2a2 the charge is a small part of the old one-hit line", line(1) ~= nil and line(1).amount > -100)
     T.eq("M2b a farm without a loan gets no line", line(2), nil)
     T.eq("M2c loan money type", line(1) and line(1).moneyTypeName, "LOAN_INTEREST")
 
@@ -327,7 +331,7 @@ do
     mgr:triggerNamedEvent("market_boom", 2)
     ES.customPriceModifiers = { [2] = { multiplier = 1.3 } }
     ES.midpointFired = true   -- this frame crosses only the end, not the midpoint too
-    w.mission.time = ES.eventStartTime + ES.eventDuration + 1
+    EC6.advance(ES.eventDuration + 1)
     clear(w.broadcasts)
     mgr:update(16)
     T.eq("E1a timer end clears the event", ES.activeEvent, nil)

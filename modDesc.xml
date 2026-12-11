@@ -57,6 +57,7 @@
     <extraSourceFiles>
         <sourceFile filename="utils/RweLiveKeyLabel.lua" />
         <sourceFile filename="utils/RWEContextInput.lua"/>
+        <sourceFile filename="utils/RWEClock.lua"/>
         <sourceFile filename="RandomWorldEvents.lua"/>
         <sourceFile filename="ReleaseGate.lua"/>
         <!-- Bedrock core-API bridges (optional, delegate-when-present). Each no-ops
@@ -1768,17 +1769,17 @@
             <da>Klar til aktivering</da>
         </text>
         <text name="rwe_hud_next_in">
-            <en>Next in %dm</en>
-            <de>Nächstes in %dm</de>
-            <fr>Prochain dans %dm</fr>
-            <pl>Następne za %dm</pl>
-            <es>Próximo en %dm</es>
-            <it>Prossimo tra %dm</it>
-            <cz>Další za %dm</cz>
-            <br>Próximo em %dm</br>
-            <uk>Наступне через %dх</uk>
-            <ru>Следующее через %dм</ru>
-            <da>Næste om %dm</da>
+            <en>Next in %dh</en>
+            <de>Nächstes in %dh</de>
+            <fr>Prochain dans %dh</fr>
+            <pl>Następne za %dh</pl>
+            <es>Próximo en %dh</es>
+            <it>Prossimo tra %dh</it>
+            <cz>Další za %dh</cz>
+            <br>Próximo em %dh</br>
+            <uk>Наступне через %dгод</uk>
+            <ru>Следующее через %dч</ru>
+            <da>Næste om %dh</da>
         </text>
         <text name="rwe_hud_freq_intensity">
             <en>Freq %d/10  |  Intensity %d/5</en>

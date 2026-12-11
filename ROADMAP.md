@@ -68,3 +68,10 @@ The NON-PRICE HALF was built 2026-08-14. EC-6 builds the rest (branch `feat/EC-6
 
 - [x] Toggle RWE Settings is bound to Right Shift + equals (it was unbound); Toggle RWE HUD and HUD drag stay on Right Shift + E and Right Shift + Q. The settings panel stops printing 'Shift+O', and its footer names the live key only when one is bound, otherwise the action's name and its status (`utils/RweLiveKeyLabel.lua`). (Wizard's #54, merged at 652917b3 on 2026-10-11, one PR of his keyboard-defaults wave.)
 - The in-game check is TESTING row 537. Docs by Fred's catch-up (R-51), on Tyson's word of 2026-10-14.
+
+## 2026-12-10: event clock on the game calendar (Time Guard #11, RWE-A4 duration part, RWE-E6)
+
+- [x] Event length, cooldown, ambient timing and the price hook's expiry read `RWEClock.now()` (`utils/RWEClock.lua`, new), which follows the game calendar, not `g_currentMission.time`. One authored minute is one game hour in a 15 day month and scales with days per month. Works without Time Guard.
+- [x] `loan_interest` and `economic_crisis` charge an annual surcharge rate over the event's share of a game year, not one hit of the loan.
+- [ ] Waits on the maintainers: the target length and number of events per game year, whether price events hit one crop group, whether the cooldown starts when an event ends (proposal on the repo).
+

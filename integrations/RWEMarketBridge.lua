@@ -206,7 +206,7 @@ function B.modifier(ctx)
     if type(mods) == "table" and fillTypeIndex ~= nil then
         local entry = mods[fillTypeIndex]
         if type(entry) == "table" then
-            if entry.expiresAt ~= nil and g_currentMission ~= nil and g_currentMission.time > entry.expiresAt then
+            if entry.expiresAt ~= nil and RWEClock.now() > entry.expiresAt then
                 mods[fillTypeIndex] = nil
             elseif type(entry.multiplier) == "number" and entry.multiplier > 0 then
                 product = product * entry.multiplier

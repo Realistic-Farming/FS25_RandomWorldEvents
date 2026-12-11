@@ -140,7 +140,7 @@ function RWEBaseAPI.mixin(target)
         if not self:isEventActive() then return 0 end
         local s = g_RandomWorldEvents.EVENT_STATE
         if not s.eventDuration or s.eventDuration <= 0 then return 1 end
-        local elapsed = (g_currentMission and g_currentMission.time or 0) - (s.eventStartTime or 0)
+        local elapsed = RWEClock.now() - (s.eventStartTime or 0)
         return math.max(0, math.min(1, elapsed / s.eventDuration))
     end
 
@@ -150,8 +150,7 @@ function RWEBaseAPI.mixin(target)
         if not self:isEventActive() then return 0 end
         local s = g_RandomWorldEvents.EVENT_STATE
         if not s.eventDuration then return 0 end
-        local elapsed = (g_currentMission and g_currentMission.time or 0) - (s.eventStartTime or 0)
-        local remainingMs = math.max(0, (s.eventStartTime + s.eventDuration) - (g_currentMission and g_currentMission.time or 0))
+        local remainingMs = math.max(0, (s.eventStartTime + s.eventDuration) - RWEClock.now())
         return math.floor(remainingMs / 1000)
     end
 

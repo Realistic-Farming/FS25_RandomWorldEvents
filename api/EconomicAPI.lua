@@ -106,7 +106,8 @@ function RWEEconomicAPI:setPriceModifier(cropType, multiplier, durationMin)
 
     local expiresAt = nil
     if durationMin and g_currentMission then
-        expiresAt = g_currentMission.time + (durationMin * 60000)
+        -- durationMin is game minutes; the clock counts authored milliseconds
+        expiresAt = RWEClock.now() + (durationMin * 60000) / RWEClock.gameMsPerAuthoredMs()
     end
 
     state.customPriceModifiers[index] = { multiplier = multiplier, expiresAt = expiresAt }
@@ -127,7 +128,7 @@ function RWEEconomicAPI:getPriceModifier(cropType)
     local index = fillTypeIndexOf(cropType)
     if not mods or index == nil or not mods[index] then return nil end
     local mod = mods[index]
-    if mod.expiresAt and g_currentMission and g_currentMission.time > mod.expiresAt then
+    if mod.expiresAt and RWEClock.now() > mod.expiresAt then
         mods[index] = nil
         return nil
     end
