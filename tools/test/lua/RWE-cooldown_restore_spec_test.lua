@@ -1,4 +1,4 @@
---!load: tools/test/lua/f201_model_binding.lua, tools/test/lua/ec6_harness.lua, utils/RWEContextInput.lua, RandomWorldEvents.lua, integrations/RWEStateLedgerBridge.lua, integrations/RWEMarketBridge.lua, utils/RWESettlement.lua, events/RWEEventStateEvent.lua, events/RWESettlementNoticeEvent.lua, utils/economicEvents.lua, utils/vehicleEvents.lua, utils/fieldEvents.lua, utils/animalEvents.lua, utils/specialEvents.lua, api/RWEBaseAPI.lua, api/EconomicAPI.lua
+--!load: tools/test/lua/f201_model_binding.lua, tools/test/lua/ec6_harness.lua, utils/RWEClock.lua, utils/RWEContextInput.lua, RandomWorldEvents.lua, integrations/RWEStateLedgerBridge.lua, integrations/RWEMarketBridge.lua, utils/RWESettlement.lua, events/RWEEventStateEvent.lua, events/RWESettlementNoticeEvent.lua, utils/economicEvents.lua, utils/vehicleEvents.lua, utils/fieldEvents.lua, utils/animalEvents.lua, utils/specialEvents.lua, api/RWEBaseAPI.lua, api/EconomicAPI.lua
 -- D12: the event cooldown must survive a save and reload whether or not an event
 -- was active at save time. restoreFromSave used to apply the saved cooldown only
 -- inside the "event resumed" branch, so a save with no active event (the common
@@ -63,6 +63,16 @@ mgr.triggerRandomEvent = function() fired = fired + 1 return false end
 local realRandom = math.random
 math.random = function() return 0 end
 
+-- The event clock follows the game calendar (RWEClock), never g_currentMission.time:
+-- a row moves the clock by moving the calendar, in authored milliseconds.
+local function advanceClock(authoredMs)
+    local env = w.mission.environment
+    local total = env.currentMonotonicDay * 86400000.0 + (env.dayTime or 0) + authoredMs * RWEClock.gameMsPerAuthoredMs()
+    env.currentMonotonicDay = math.floor(total / 86400000.0)
+    env.currentDay = env.currentMonotonicDay
+    env.dayTime = total - env.currentMonotonicDay * 86400000.0
+end
+
 local function clearSaved()
     mgr._savedActiveEvent, mgr._savedActiveIntensity, mgr._savedRemainingMs = nil, nil, nil
     mgr._savedCooldownRemainingMs, mgr._savedMidpointFired = nil, nil
@@ -75,11 +85,12 @@ do
     reset(); mgr.events.enabled = true; ES.cooldownUntil = 0; fired = 0; clearSaved()
     w.mission.time = 1000
     mgr._savedCooldownRemainingMs = 30000
+    local base = RWEClock.now()
     mgr:restoreFromSave()
-    T.eq("A1 the saved cooldown is applied with no event to resume", ES.cooldownUntil, 31000)
+    T.eq("A1 the saved cooldown is applied with no event to resume", ES.cooldownUntil, base + 30000)
     mgr:update(16)
     T.eq("A2 no roll fires during the restored cooldown", fired, 0)
-    w.mission.time = 31001
+    advanceClock(30001)
     mgr:update(16)
     T.eq("A3 a roll can fire once the cooldown has passed", fired, 1)
     T.eq("A4 the saved temp field is cleared", mgr._savedCooldownRemainingMs, nil)
@@ -91,9 +102,10 @@ do
     w.mission.time = 1000
     mgr._savedActiveEvent, mgr._savedActiveIntensity, mgr._savedRemainingMs = "market_boom", 2, 600000
     mgr._savedCooldownRemainingMs = 45000
+    local base = RWEClock.now()
     mgr:restoreFromSave()
     T.eq("B1 the event resumed", ES.activeEvent, "market_boom")
-    T.eq("B2 the cooldown is applied", ES.cooldownUntil, 46000)
+    T.eq("B2 the cooldown is applied", ES.cooldownUntil, base + 45000)
 end
 
 -- (C) the saved event is not resumed (arcade event): the cooldown is kept.
@@ -102,9 +114,10 @@ do
     w.mission.time = 1000
     mgr._savedActiveEvent, mgr._savedActiveIntensity, mgr._savedRemainingMs = "vehicle_speed_boost", 2, 600000
     mgr._savedCooldownRemainingMs = 20000
+    local base = RWEClock.now()
     mgr:restoreFromSave()
     T.eq("C1 the arcade event did not resume", ES.activeEvent, nil)
-    T.eq("C2 the cooldown is still applied", ES.cooldownUntil, 21000)
+    T.eq("C2 the cooldown is still applied", ES.cooldownUntil, base + 20000)
 end
 
 -- (D) nothing saved, zero saved, an old save: no cooldown, no error.
@@ -118,7 +131,7 @@ do
     T.eq("D2 a saved 0 leaves the cooldown at 0", ES.cooldownUntil, 0)
     mgr._savedCooldownRemainingMs = -5000
     mgr:restoreFromSave()
-    T.ok("D3 a negative saved value never pushes the cooldown into the past", ES.cooldownUntil >= 0)
+    T.eq("D3 a negative saved value never moves the cooldown (the clock is not at 0 here)", ES.cooldownUntil, 0)
 end
 
 -- (E) full round trip through the snapshot and the StateLedger block.
@@ -126,7 +139,8 @@ do
     reset(); mgr.events.enabled = true; clearSaved()
     w.mission.time = 5000
     ES.activeEvent = nil
-    ES.cooldownUntil = 65000
+    local base = RWEClock.now()
+    ES.cooldownUntil = base + 60000
     local snap = mgr:currentStateSnapshot()
     T.eq("E1 the snapshot has no active event", snap.activeEvent, nil)
     T.eq("E2 the snapshot carries the cooldown left", snap.cooldownRemainingMs, 60000)
@@ -138,7 +152,7 @@ do
     RWEStateLedgerBridge.pendingState = state
     RWEStateLedgerBridge.applyState(mgr)
     mgr:restoreFromSave()
-    T.eq("E4 after a ledger reload the cooldown is back", ES.cooldownUntil, 62000)
+    T.eq("E4 after a ledger reload the cooldown is back", ES.cooldownUntil, RWEClock.now() + 60000)
 end
 
 math.random = realRandom

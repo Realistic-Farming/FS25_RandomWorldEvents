@@ -1,4 +1,4 @@
---!load: tools/test/lua/ec6_harness.lua, integrations/RWEMarketBridge.lua
+--!load: tools/test/lua/ec6_harness.lua, utils/RWEClock.lua, integrations/RWEMarketBridge.lua
 -- EC-6 RandomWorldEvents: the MarketDynamics price bridge (brief v1.7 sections
 -- 3.1.2 to 3.1.5 and the refresh half of 3.7.7).
 -- Groups: B bind, P price status, X exclusions, M modifier terms, C custom terms,
@@ -149,6 +149,7 @@ do
     T.near("C1 custom term for its fill type", B.modifier({ fillTypeIndex = 4 }), 1.5, 1e-9)
     T.eq("C2 other fill types unaffected", B.modifier({ fillTypeIndex = 7 }), nil)
     T.eq("C3 a zero multiplier is ignored", B.modifier({ fillTypeIndex = 5 }), nil)
+    EC6.advance(1000)   -- event time passes; real time does not
     T.eq("C4a an expired entry gives no term", B.modifier({ fillTypeIndex = 6 }), nil)
     T.eq("C4b an expired entry is pruned", m.EVENT_STATE.customPriceModifiers[6], nil)
     m.EVENT_STATE.activeEvent = "market_boom"

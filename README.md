@@ -39,7 +39,7 @@ All settings save per-savegame, so each farm can have its own configuration.
 
 ### 🌍 Random Event System
 - **45+ unique events** across 4 active categories
-- Configurable **frequency** (1-10), **intensity** (1-5), and **cooldown** (1-240 min)
+- Configurable **frequency** (1-10), **intensity** (1-5), and **cooldown** (1-240, game calendar)
 - Events trigger automatically on a probability timer during gameplay
 - Manual trigger via the `rweTest` console command
 - Per-category enable/disable toggles (economic, vehicle, field, special)
@@ -94,7 +94,7 @@ Settings are stored alongside each savegame - different farms can have different
 | `enabled` | `true` | - | Master on/off switch |
 | `frequency` | `5` | 1-10 | Event trigger probability |
 | `intensity` | `2` | 1-5 | Event magnitude |
-| `cooldown` | `30` | 1-240 min | Minimum time between events |
+| `cooldown` | `30` | 1-240 | Minimum time between events, on the game calendar: one unit is one game hour in a 15 day month, and it scales with days per month (see Event clock below) |
 | `showNotifications` | `true` | - | HUD notices when events start/end |
 | `showWarnings` | `true` | - | Warning-level notifications |
 | `economicEvents` | `true` | - | Enable economic category |
@@ -209,3 +209,9 @@ Original author: TisonK
 ---
 
 *Enjoy a more unpredictable farming experience!* 🌾
+
+## Event clock
+
+Event length, cooldown and the price hook's duration run on the game calendar, never on real time, so the same event is the same share of a game month at every time scale and every days-per-month setting. One authored minute (the unit event lengths and the cooldown are written in) is one game hour in a 15 day month (the suite's reference month), and it scales with days per month. The HUD shows hours left in game time. This needs no Time Guard: the clock reads the game's own calendar. Loan surcharge events (`loan_interest`, `economic_crisis`) charge an annual rate over the event's share of a game year.
+
+Companion mods: `getRemainingTime()`, `getActiveEvent().remainingMs` and `getProgress()` count event-clock time (authored minutes), not real seconds. A save written before this change resumes its saved remainder in the new unit. A loan event is offered only when the surcharge for the shortest event is at least 1 (a loan of about 14,000 or more at the default rate).

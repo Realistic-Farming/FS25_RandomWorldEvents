@@ -174,7 +174,7 @@ function EC6.world(opts)
     w.husbandries, w.vehicles = {}, {}
     w.mission = {
         time = opts.time or 1000,
-        environment = { currentMonotonicDay = opts.day or 10, currentDay = opts.day or 10 },
+        environment = { currentMonotonicDay = opts.day or 10, currentDay = opts.day or 10, dayTime = 0, daysPerPeriod = opts.daysPerPeriod or 15 },
         husbandrySystem = { placeables = w.husbandries },
         vehicleSystem = { vehicles = w.vehicles },
         missionInfo = { savegameDirectory = "save1" },
@@ -235,6 +235,20 @@ end
 function EC6.removeFarm(w, id)
     for i = #w.farms, 1, -1 do if w.farms[i].farmId == id then table.remove(w.farms, i) end end
     w.byId[id] = nil
+end
+
+--- Let `authoredMs` of event time pass: the calendar moves by the event clock's own
+--- conversion (an authored minute is one game hour in a 15 day month), and real time
+--- (mission.time) stays where it is, which is the point of the clock contract.
+function EC6.advance(authoredMs)
+    RWEClock.now()   -- the mod reads the clock every frame; a read before the jump
+    local env = g_currentMission.environment
+    local gameMs = authoredMs * RWEClock.gameMsPerAuthoredMs()
+    local total = env.currentMonotonicDay * 86400000.0 + env.dayTime + gameMs
+    env.currentMonotonicDay = math.floor(total / 86400000)
+    env.currentDay = env.currentMonotonicDay
+    env.dayTime = total - env.currentMonotonicDay * 86400000
+    RWEClock.now()
 end
 
 function EC6.setDay(w, day)

@@ -181,9 +181,14 @@ function S.loanOf(farm)
     return type(farm.loan) == "number" and farm.loan or 0
 end
 
---- A loan line amount: floor(loan x rate x intensity), or nil when below 1.
-function S.loanLine(farm, rate, intensity)
-    local amount = math.floor(S.loanOf(farm) * rate * intensity)
+--- A loan line amount: floor(loan x annual rate x intensity x share of a year), or nil
+--- when below 1. `rate` is a surcharge per YEAR; `yearShare` is the part of a game year
+--- the charge covers (RWEClock.yearShare of the event length). Omitted, it is 1: one
+--- whole year of the surcharge.
+function S.loanLine(farm, rate, intensity, yearShare)
+    local share = tonumber(yearShare) or 1
+    if share ~= share or share < 0 then share = 0 end
+    local amount = math.floor(S.loanOf(farm) * rate * intensity * share)
     if amount >= 1 then return amount end
     return nil
 end

@@ -31,6 +31,20 @@ local function oldMarketExcluded(name)
     return RWEMarketBridge ~= nil and RWEMarketBridge.isOldMarketExcluded(name)
 end
 
+-- The catalogue's event length, in authored minutes (see RWEClock). Loan surcharges are
+-- annual rates: the charge covers the event's share of a game year, so a longer event
+-- or a higher setting costs more and the time scale and days per month change nothing.
+local EVENT_DURATION = { min = 15, max = 60 }
+
+--- Share of a game year the ACTIVE event covers; at eligibility time (nothing active
+--- yet) the shortest event, so an event is offered only when it can charge at least 1.
+local function loanYearShare(active)
+    local m = mgr()
+    local ms = EVENT_DURATION.min * 60000
+    if active and m ~= nil and (m.EVENT_STATE.eventDuration or 0) > 0 then ms = m.EVENT_STATE.eventDuration end
+    return RWEClock.yearShare(ms)
+end
+
 local function title(name) return "rwe_event_" .. name .. "_title" end
 local function key(name, part) return "rwe_event_" .. name .. "_" .. part end
 
@@ -144,11 +158,11 @@ economicEvents.eventList = {
         -- Eligible when at least one farm's native loan gives a line of at least 1 at
         -- the lowest intensity; a higher intensity only raises the line.
         canTrigger = function()
-            return anyFarm(function(farm) return RWESettlement.loanLine(farm, 0.02, 1) ~= nil end)
+            return anyFarm(function(farm) return RWESettlement.loanLine(farm, 0.02, 1, loanYearShare(false)) ~= nil end)
         end,
         func = function(intensity)
             queueLines("loan_interest", "LOAN_INTEREST", intensity, function(farm, i)
-                local line = RWESettlement.loanLine(farm, 0.02, i)
+                local line = RWESettlement.loanLine(farm, 0.02, i, loanYearShare(true))
                 return line ~= nil and -line or nil
             end)
             return { key = key("loan_interest", "start") }
@@ -177,7 +191,7 @@ economicEvents.eventList = {
         -- crisisHasPrice (price status available) and crisisHasLoan (a loan line queued).
         canTrigger = function()
             if oldMarketExcluded("economic_crisis") then return false end
-            return priceAvailable() or anyFarm(function(farm) return RWESettlement.loanLine(farm, 0.05, 1) ~= nil end)
+            return priceAvailable() or anyFarm(function(farm) return RWESettlement.loanLine(farm, 0.05, 1, loanYearShare(false)) ~= nil end)
         end,
         applyFlags = function(intensity)
             setFlag("economicCrisis", {
@@ -190,7 +204,7 @@ economicEvents.eventList = {
             economicEvents.byName.economic_crisis.applyFlags(intensity)
             local hasPrice = priceAvailable()
             local loans = queueLines("economic_crisis", "LOAN_INTEREST", intensity, function(farm, i)
-                local line = RWESettlement.loanLine(farm, 0.05, i)
+                local line = RWESettlement.loanLine(farm, 0.05, i, loanYearShare(true))
                 return line ~= nil and -line or nil
             end)
             local m = mgr()
@@ -236,7 +250,7 @@ local function registerEconomicEvents()
             name            = def.name,
             category        = "economic",
             weight          = 1,
-            duration        = { min = 15, max = 60 },
+            duration        = { min = EVENT_DURATION.min, max = EVENT_DURATION.max },
             minIntensity    = def.minI,
             gate            = def.gate,
             applyFlags      = def.applyFlags,
