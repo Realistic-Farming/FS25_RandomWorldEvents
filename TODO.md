@@ -59,3 +59,8 @@
 - [~] In game (owed): TESTING row.
 - [ ] Not in this change: all fill types move at once (RWE-A4 scope part), the event rate per frame (RWE-T1), cooldown from the event's end (RWE-E4), the Debug tab (RWE-E1).
 
+## 2026-12-11: event cooldown kept across a reload (persistence audit D12)
+
+- [x] `RandomWorldEvents:restoreFromSave` applies the saved cooldown whether or not an event resumes (it was applied only inside the resume branch, so a save with no active event reloaded with no cooldown). Bar `RWE-cooldown_restore_spec_test.lua` (development fails 5); battery `tools/test/mutate_rwe_cooldown_restore.py`, 13 of 13.
+- [ ] `nextAmbientTime` is not saved or restored; it is reset when an event starts. Not changed here.
+- [~] In game (not run).

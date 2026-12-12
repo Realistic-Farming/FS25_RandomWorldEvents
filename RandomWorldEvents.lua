@@ -1847,6 +1847,13 @@ function RandomWorldEvents:restoreFromSave()
     local AVAILABLE = RWEMarketBridge ~= nil and RWEMarketBridge.STATUS_AVAILABLE or "available"
     local UPDATE_NEEDED = RWEMarketBridge ~= nil and RWEMarketBridge.STATUS_UPDATE_NEEDED or "market_update_needed"
 
+    -- The cooldown belongs to the save, not to the event: a save with no active
+    -- event (or one that is not resumed) still carries the time left.
+    local savedCooldown = tonumber(self._savedCooldownRemainingMs) or 0
+    if savedCooldown > 0 then
+        es.cooldownUntil = RWEClock.now() + savedCooldown
+    end
+
     local savedName = self._savedActiveEvent
     if savedName ~= nil then
         local savedEvent = self.EVENTS[savedName]
@@ -1875,7 +1882,6 @@ function RandomWorldEvents:restoreFromSave()
             es.eventStartTime       = RWEClock.now()
             es.eventDuration        = self._savedRemainingMs or 0
             es.midpointFired        = self._savedMidpointFired or false
-            es.cooldownUntil        = RWEClock.now() + (self._savedCooldownRemainingMs or 0)
             es.customPriceModifiers = nil
             es.eventData            = {}
             if savedName == "economic_crisis" then

@@ -75,3 +75,8 @@ The NON-PRICE HALF was built 2026-08-14. EC-6 builds the rest (branch `feat/EC-6
 - [x] `loan_interest` and `economic_crisis` charge an annual surcharge rate over the event's share of a game year, not one hit of the loan.
 - [ ] Waits on the maintainers: the target length and number of events per game year, whether price events hit one crop group, whether the cooldown starts when an event ends (proposal on the repo).
 
+## 2026-12-11: the wait between events survives a reload
+
+- [x] The wait between random events is kept across a save and reload when no event is running. Before, it was forgotten and a new event could start right after loading.
+- [x] Tests: `RWE-cooldown_restore_spec_test.lua` (development fails 5), battery 13 of 13.
+- [~] Not proved: in game.
