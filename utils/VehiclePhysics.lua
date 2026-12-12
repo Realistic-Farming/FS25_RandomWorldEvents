@@ -9,7 +9,9 @@
 -- it runs a terrain "traction governor" while Arcade Physics is on.
 --
 -- Only fields the GIANTS engine actually reads are touched here:
---   * vehicle.speedLimit ............ km/h cap (Vehicle:getRawSpeedLimit)
+--   * vehicle.speedLimit ............ km/h cap (Vehicle:getRawSpeedLimit); only the
+--                                     terrain governor writes it, events scale the
+--                                     getSpeedLimit result instead (never both)
 --   * motor.maxForwardSpeed ......... true top speed (restore origin)
 --   * motor:setAccelerationLimit() .. engine sluggishness
 --   * wheel.physics:getSurfaceSoundAttributes() .. real surface (read)
@@ -162,7 +164,9 @@ end
 function RWEVehiclePhysics:onLoad(savegame)
     -- Establish the state table early; baselines are captured lazily on
     -- first update once the base specs have finished loading their values.
-    RWEVehiclePhysics.getState(self)
+    local s = RWEVehiclePhysics.getState(self)
+    -- This vehicle has the getSpeedLimit overwrite (it comes with the spec).
+    s.hasSpeedLimitOverwrite = true
 end
 
 -- =====================
@@ -195,13 +199,20 @@ function RWEVehiclePhysics.clearEventMods(vehicle)
     RWEVehiclePhysics.restore(vehicle, s)
 end
 
+-- Put back the raw speed limit, but only when this spec wrote it (the terrain
+-- governor does; an event alone never does, see enforce).
+function RWEVehiclePhysics.restoreSpeedLimit(vehicle, state)
+    if state.speedLimitWritten and state.baseSpeedLimit ~= nil then
+        vehicle.speedLimit = state.baseSpeedLimit
+    end
+    state.speedLimitWritten = false
+end
+
 -- Restore a vehicle to its captured baseline (speed/top/accel).
 function RWEVehiclePhysics.restore(vehicle, state)
     state = state or (vehicle and vehicle._rwePhysics)
     if vehicle == nil or state == nil then return end
-    if state.baseSpeedLimit ~= nil then
-        vehicle.speedLimit = state.baseSpeedLimit
-    end
+    RWEVehiclePhysics.restoreSpeedLimit(vehicle, state)
     local motor = getMotorSafe(vehicle)
     if motor ~= nil then
         if state.baseAccelLimit ~= nil and motor.setAccelerationLimit ~= nil then
@@ -282,12 +293,14 @@ function RWEVehiclePhysics.enforce(vehicle, state)
 
     local speedScale = state.eventSpeedScale or 1
     local accelScale = state.eventAccelScale or 1
+    local terrainSpeed = 1
 
     -- Terrain governor only affects the vehicle the player is driving, and only
     -- while Arcade Physics is on.
     local controlled = isPlayerVehicle(vehicle)
     if controlled and governorAllowed() then
         local tSpeed, tAccel = RWEVehiclePhysics.getTerrainScales(vehicle)
+        terrainSpeed = tSpeed
         speedScale = speedScale * tSpeed
         accelScale = accelScale * tAccel
     end
@@ -296,9 +309,20 @@ function RWEVehiclePhysics.enforce(vehicle, state)
         or (math.abs(accelScale - 1) > 0.001)
 
     if deviates then
-        -- Working speed limit (only bites when a tool forces a limit).
+        -- Working speed limit (only bites when a tool forces a limit). The event
+        -- scale reaches it through the getSpeedLimit overwrite above, so this raw
+        -- field carries the terrain governor's share only: writing the event scale
+        -- here too scaled the limit twice (RWE-T3).
+        -- A vehicle that never got the spec has no overwrite, so there the raw field
+        -- is the only lever and carries the whole scale.
+        local rawScale = state.hasSpeedLimitOverwrite and terrainSpeed or speedScale
         if state.baseSpeedLimit ~= nil then
-            vehicle.speedLimit = state.baseSpeedLimit * speedScale
+            if math.abs(rawScale - 1) > 0.001 then
+                vehicle.speedLimit = state.baseSpeedLimit * rawScale
+                state.speedLimitWritten = true
+            else
+                RWEVehiclePhysics.restoreSpeedLimit(vehicle, state)
+            end
         end
         local motor = getMotorSafe(vehicle)
         if motor ~= nil then
@@ -354,6 +378,8 @@ function RWEVehiclePhysics:onLeaveVehicle()
     -- terrain governor is tied to being driven, so re-baseline cleanly.
     local s = self._rwePhysics
     if s == nil then return end
+    -- The governor's share of the raw limit is tied to being driven.
+    RWEVehiclePhysics.restoreSpeedLimit(self, s)
     if (s.eventSpeedScale == 1) and (s.eventAccelScale == 1) and s.lastTouched then
         RWEVehiclePhysics.restore(self, s)
     end

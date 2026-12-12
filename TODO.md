@@ -52,6 +52,11 @@
 - [x] `modDesc.xml`: RWE_TOGGLE_SETTINGS on Right Shift + equals; `gui/RWESettingsPanel.lua` reads the live key through `utils/RweLiveKeyLabel.lua` (new, loaded first in modDesc's extraSourceFiles); bar `RSF-F201-rwe_input_context_test.lua` updated.
 - [~] In game (owed): TESTING row 537.
 
+## 2026-12-12: an event's speed scale reaches the speed limit once (RWE-T3)
+
+- [x] `utils/VehiclePhysics.lua`: `enforce` no longer writes the event scale into `vehicle.speedLimit`; the raw field carries the terrain governor's share only, with a `speedLimitWritten` flag so a restore never overwrites a limit this mod did not write; a vehicle without the spec (`hasSpeedLimitOverwrite` unset) keeps the old raw write; `onLeaveVehicle` drops the governor's share at once. Bar `RWE-T3_speed_limit_once_test.lua`; battery `tools/test/mutate_rwe_speed_limit.py`, 17 of 17.
+- [~] In game (see the PR).
+- [ ] Known gaps: the boost sets `motor.speedLimit = math.huge` every physics tick and `restoreMotor` does not reset it (the engine rewrites it every frame on a driven or AI vehicle); the implement working limit is still scaled by events (RWE-E5).
 ## 2026-12-11: event cooldown kept across a reload (persistence audit D12)
 
 - [x] `RandomWorldEvents:restoreFromSave` applies the saved cooldown whether or not an event resumes (it was applied only inside the resume branch, so a save with no active event reloaded with no cooldown). Bar `RWE-cooldown_restore_spec_test.lua` (development fails 5); battery `tools/test/mutate_rwe_cooldown_restore.py`, 13 of 13.
