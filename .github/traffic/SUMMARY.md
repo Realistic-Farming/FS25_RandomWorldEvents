@@ -1,7 +1,7 @@
 # Repository Traffic Dashboard
 
-**Last updated:** 2026-12-09T06:27:25Z
-**Days tracked:** 182 | **Download snapshots:** 665 (hourly)
+**Last updated:** 2026-12-12T12:10:14Z
+**Days tracked:** 183 | **Download snapshots:** 669 (hourly)
 
 ---
 
@@ -11,8 +11,8 @@
 
 | Metric | 14-Day Total | Unique |
 |--------|-------------|--------|
-| Page Views | 103 | 52 |
-| Git Clones | 146 | 67 |
+| Page Views | 89 | 46 |
+| Git Clones | 207 | 69 |
 
 > **Engagement:** 1.9 pages per visitor (14-day avg)
 
@@ -30,9 +30,9 @@
 
 ![Conversion](charts/conversion.png)
 
-> **14-day conversion:** 730 of 52 visitors cloned or downloaded (**1403.8%**)
+> **14-day conversion:** 735 of 46 visitors cloned or downloaded (**1597.8%**)
 >
-> Unique cloners: 67 | Release downloads: 663
+> Unique cloners: 69 | Release downloads: 666
 
 ---
 
@@ -42,9 +42,9 @@
 
 | Channel | Count |
 |---------|-------|
-| Zip Downloads | 663 |
-| Git Clones (14-day) | 146 |
-| **Total Acquisitions** | **809** |
+| Zip Downloads | 666 |
+| Git Clones (14-day) | 207 |
+| **Total Acquisitions** | **873** |
 
 ---
 
@@ -54,10 +54,11 @@
 
 | Source | Views | Unique |
 |--------|-------|--------|
-| github.com | 63 | 27 |
-| Google | 12 | 12 |
+| github.com | 55 | 25 |
+| Google | 8 | 8 |
+| search.brave.com | 2 | 1 |
+| chatgpt.com | 1 | 1 |
 | realisticfarming.com | 1 | 1 |
-| search.brave.com | 1 | 1 |
 
 ---
 
@@ -68,7 +69,7 @@
 | Metric | Current |
 |--------|---------|
 | Stars | 11 |
-| Forks | 2 |
+| Forks | 3 |
 | Watchers | 1 |
 
 ---
@@ -77,15 +78,13 @@
 
 | Page | Views | Unique |
 |------|-------|--------|
-| `/Realistic-Farming/FS25_RandomWorldEvents` | 72 | 42 |
-| `/Realistic-Farming/FS25_RandomWorldEvents/releases/tag/v2.3.0.0` | 19 | 11 |
+| `/Realistic-Farming/FS25_RandomWorldEvents` | 62 | 35 |
+| `/Realistic-Farming/FS25_RandomWorldEvents/releases/tag/v2.3.0.0` | 18 | 11 |
 | `/Realistic-Farming/FS25_RandomWorldEvents/releases` | 5 | 5 |
-| `/Realistic-Farming/FS25_RandomWorldEvents/tree/master/events` | 2 | 2 |
-| `/Realistic-Farming/FS25_RandomWorldEvents/blob/master/events/RWEEventStateEvent.lua` | 1 | 1 |
 | `/Realistic-Farming/FS25_RandomWorldEvents/blob/master/utils/VehiclePhysics.lua` | 1 | 1 |
-| `/Realistic-Farming/FS25_RandomWorldEvents/commit/34382f302fd7a0c33a5f2ebe727569b20312bbf4` | 1 | 1 |
-| `/Realistic-Farming/FS25_RandomWorldEvents/issues` | 1 | 1 |
+| `/Realistic-Farming/FS25_RandomWorldEvents/commit/3a12264891eb5ddfa5ad9396746f2cae1c12e55d` | 1 | 1 |
 | `/Realistic-Farming/FS25_RandomWorldEvents/releases/tag/v2.0.0.4` | 1 | 1 |
+| `/Realistic-Farming/FS25_RandomWorldEvents/tree/master/events` | 1 | 1 |
 
 ---
 
