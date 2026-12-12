@@ -68,3 +68,9 @@ The NON-PRICE HALF was built 2026-08-14. EC-6 builds the rest (branch `feat/EC-6
 
 - [x] Toggle RWE Settings is bound to Right Shift + equals (it was unbound); Toggle RWE HUD and HUD drag stay on Right Shift + E and Right Shift + Q. The settings panel stops printing 'Shift+O', and its footer names the live key only when one is bound, otherwise the action's name and its status (`utils/RweLiveKeyLabel.lua`). (Wizard's #54, merged at 652917b3 on 2026-10-11, one PR of his keyboard-defaults wave.)
 - The in-game check is TESTING row 537. Docs by Fred's catch-up (R-51), on Tyson's word of 2026-10-14.
+
+## 2026-12-11: the wait between events survives a reload
+
+- [x] The wait between random events is kept across a save and reload when no event is running. Before, it was forgotten and a new event could start right after loading.
+- [x] Tests: `RWE-cooldown_restore_spec_test.lua` (development fails 5), battery 13 of 13.
+- [~] Not proved: in game.
