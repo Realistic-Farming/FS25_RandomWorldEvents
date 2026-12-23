@@ -52,6 +52,13 @@
 - [x] `modDesc.xml`: RWE_TOGGLE_SETTINGS on Right Shift + equals; `gui/RWESettingsPanel.lua` reads the live key through `utils/RweLiveKeyLabel.lua` (new, loaded first in modDesc's extraSourceFiles); bar `RSF-F201-rwe_input_context_test.lua` updated.
 - [~] In game (owed): TESTING row 537.
 
+## 2026-12-10: event clock on the game calendar (Time Guard #11)
+
+- [x] `utils/RWEClock.lua` (new, loaded before `RandomWorldEvents.lua`); every `g_currentMission.time` read that drove an event, the cooldown or a price term now reads it. HUD shows game hours. Bar `RWE-clock_contract_test.lua`; battery `tools/test/mutate_rwe_clock.py`.
+- [x] `RWESettlement.loanLine` takes the share of a year; loan events pass the event's length.
+- [~] In game (owed): TESTING row.
+- [ ] Not in this change: all fill types move at once (RWE-A4 scope part), the event rate per frame (RWE-T1), cooldown from the event's end (RWE-E4), the Debug tab (RWE-E1).
+
 ## 2026-12-12: an event's speed scale reaches the speed limit once (RWE-T3)
 
 - [x] `utils/VehiclePhysics.lua`: `enforce` no longer writes the event scale into `vehicle.speedLimit`; the raw field carries the terrain governor's share only, with a `speedLimitWritten` flag so a restore never overwrites a limit this mod did not write; a vehicle without the spec (`hasSpeedLimitOverwrite` unset) keeps the old raw write; `onLeaveVehicle` drops the governor's share at once. Bar `RWE-T3_speed_limit_once_test.lua`; battery `tools/test/mutate_rwe_speed_limit.py`, 17 of 17.

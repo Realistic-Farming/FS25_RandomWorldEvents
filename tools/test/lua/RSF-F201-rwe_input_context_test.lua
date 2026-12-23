@@ -1,4 +1,4 @@
---!load: tools/test/lua/f201_model_binding.lua, utils/RWEContextInput.lua, RandomWorldEvents.lua
+--!load: tools/test/lua/f201_model_binding.lua, utils/RWEClock.lua, utils/RWEContextInput.lua, RandomWorldEvents.lua
 -- RSF-F201, RandomWorldEvents input through the REAL RandomWorldEvents.lua driven
 -- by its own Mission00 / FSBaseMission hooks (the prelude chains appended and
 -- prepended hooks). Witnesses: loadFinished catch-up registers all three actions

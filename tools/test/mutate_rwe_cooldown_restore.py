@@ -13,14 +13,14 @@ def one(old, new):
     return f
 
 RS, BR = "RandomWorldEvents.lua", "integrations/RWEStateLedgerBridge.lua"
-APPLY = "es.cooldownUntil = g_currentMission.time + savedCooldown"
+APPLY = "es.cooldownUntil = RWEClock.now() + savedCooldown"
 MUTATIONS = [
     ("M1-apply-removed", RS, one("        " + APPLY + "\n", ""), "the cooldown is never restored"),
     ("M2-apply-only-with-event", RS, one("    if savedCooldown > 0 then\n        " + APPLY, "    if savedCooldown > 0 and self._savedActiveEvent ~= nil then\n        " + APPLY), "restored only when an event was active (the old defect)"),
     ("M3-apply-only-if-resumed", RS, one("    if savedCooldown > 0 then\n        " + APPLY, "    if savedCooldown > 0 and self.EVENTS[self._savedActiveEvent or ''] ~= nil and not self:isArcadeEvent(self.EVENTS[self._savedActiveEvent]) then\n        " + APPLY), "restored only when the saved event resumes"),
-    ("M4-wrong-sign", RS, one(APPLY, "es.cooldownUntil = g_currentMission.time - savedCooldown"), "the cooldown ends in the past"),
+    ("M4-wrong-sign", RS, one(APPLY, "es.cooldownUntil = RWEClock.now() - savedCooldown"), "the cooldown ends in the past"),
     ("M5-ignores-time", RS, one(APPLY, "es.cooldownUntil = savedCooldown"), "the saved span is used as an absolute time"),
-    ("M6-doubled", RS, one(APPLY, "es.cooldownUntil = g_currentMission.time + savedCooldown * 2"), "the span is doubled"),
+    ("M6-doubled", RS, one(APPLY, "es.cooldownUntil = RWEClock.now() + savedCooldown * 2"), "the span is doubled"),
     ("M7-threshold-high", RS, one("if savedCooldown > 0 then", "if savedCooldown > 40000 then"), "short cooldowns are dropped"),
     ("M8-never-positive", RS, one("if savedCooldown > 0 then", "if savedCooldown > 1e12 then"), "the guard never passes"),
     ("M9-negative-allowed", RS, one("if savedCooldown > 0 then", "if savedCooldown ~= 0 then"), "a negative saved span pushes cooldownUntil into the past"),
