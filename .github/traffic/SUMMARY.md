@@ -1,7 +1,7 @@
 # Repository Traffic Dashboard
 
-**Last updated:** 2026-12-21T12:36:18Z
-**Days tracked:** 184 | **Download snapshots:** 677 (hourly)
+**Last updated:** 2026-12-23T18:41:30Z
+**Days tracked:** 185 | **Download snapshots:** 682 (hourly)
 
 ---
 
@@ -11,10 +11,10 @@
 
 | Metric | 14-Day Total | Unique |
 |--------|-------------|--------|
-| Page Views | 66 | 43 |
-| Git Clones | 236 | 87 |
+| Page Views | 63 | 43 |
+| Git Clones | 238 | 90 |
 
-> **Engagement:** 1.5 pages per visitor (14-day avg)
+> **Engagement:** 1.4 pages per visitor (14-day avg)
 
 ---
 
@@ -30,9 +30,9 @@
 
 ![Conversion](charts/conversion.png)
 
-> **14-day conversion:** 761 of 43 visitors cloned or downloaded (**1769.7%**)
+> **14-day conversion:** 772 of 43 visitors cloned or downloaded (**1795.3%**)
 >
-> Unique cloners: 87 | Release downloads: 674
+> Unique cloners: 90 | Release downloads: 682
 
 ---
 
@@ -42,9 +42,9 @@
 
 | Channel | Count |
 |---------|-------|
-| Zip Downloads | 674 |
-| Git Clones (14-day) | 236 |
-| **Total Acquisitions** | **910** |
+| Zip Downloads | 682 |
+| Git Clones (14-day) | 238 |
+| **Total Acquisitions** | **920** |
 
 ---
 
@@ -54,12 +54,11 @@
 
 | Source | Views | Unique |
 |--------|-------|--------|
-| github.com | 31 | 23 |
-| Google | 6 | 5 |
+| github.com | 26 | 20 |
+| Google | 8 | 7 |
 | realisticfarming.com | 3 | 3 |
+| chatgpt.com | 2 | 2 |
 | Yahoo | 1 | 1 |
-| chatgpt.com | 1 | 1 |
-| search.brave.com | 1 | 1 |
 
 ---
 
@@ -79,16 +78,15 @@
 
 | Page | Views | Unique |
 |------|-------|--------|
-| `/Realistic-Farming/FS25_RandomWorldEvents` | 40 | 30 |
-| `/Realistic-Farming/FS25_RandomWorldEvents/releases/tag/v2.3.0.0` | 13 | 10 |
-| `/Realistic-Farming/FS25_RandomWorldEvents/releases` | 6 | 6 |
-| `/Realistic-Farming/FS25_RandomWorldEvents/commit/3a12264891eb5ddfa5ad9396746f2cae1c12e55d` | 1 | 1 |
+| `/Realistic-Farming/FS25_RandomWorldEvents` | 41 | 33 |
+| `/Realistic-Farming/FS25_RandomWorldEvents/releases/tag/v2.3.0.0` | 10 | 8 |
+| `/Realistic-Farming/FS25_RandomWorldEvents/releases` | 5 | 5 |
+| `/Realistic-Farming/FS25_RandomWorldEvents/tree/master` | 2 | 2 |
 | `/Realistic-Farming/FS25_RandomWorldEvents/forks` | 1 | 1 |
 | `/Realistic-Farming/FS25_RandomWorldEvents/issues/8` | 1 | 1 |
 | `/Realistic-Farming/FS25_RandomWorldEvents/pull/45` | 1 | 1 |
 | `/Realistic-Farming/FS25_RandomWorldEvents/pull/49` | 1 | 1 |
 | `/Realistic-Farming/FS25_RandomWorldEvents/pulls` | 1 | 1 |
-| `/Realistic-Farming/FS25_RandomWorldEvents/tree/master` | 1 | 1 |
 
 ---
 
